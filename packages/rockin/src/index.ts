@@ -10,5 +10,6 @@ export {
   useAccent,
   usePreferences,
   useTheme,
+  useSoundPreference,
   useView,
 } from "./theme"

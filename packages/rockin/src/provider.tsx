@@ -13,7 +13,12 @@ import { TopLoader } from "./loader"
 import { setSoundSettings } from "./sound/context"
 import { toggleOffSound, toggleOnSound } from "./sound/sounds/toggle"
 import { playUiSound } from "./sound/ui"
-import { PreferencesProvider, usePreferences, useTheme } from "./theme"
+import {
+  PreferencesProvider,
+  usePreferences,
+  useSoundPreference,
+  useTheme,
+} from "./theme"
 
 export const browserThemeColors = {
   light: "#ffffff",
@@ -80,8 +85,6 @@ export function ClientProvider({
   sound = true,
   cookie,
 }: ClientProviderProps) {
-  setSoundSettings({ ui: sound })
-
   return (
     <TooltipProvider>
       <PreferencesProvider cookie={cookie}>
@@ -89,6 +92,7 @@ export function ClientProvider({
           <AppToaster />
           <AppStatusBarBackground />
           <BrowserChrome light={light} dark={dark} />
+          <SoundSync ui={sound} />
           <ThemeHotkey />
           {fullscreen ? <FullscreenHotkey /> : null}
           {children}
@@ -119,6 +123,17 @@ function AppStatusBarBackground() {
       className="fixed inset-x-0 top-0 z-50 hidden h-(--app-safe-top) bg-background/80 backdrop-blur-xl standalone:block native:block"
     />
   )
+}
+
+/**
+ * Keeps `rockin/sound` in step with the app's `sound` prop and the person's
+ * saved choice. Applied while rendering; it only changes the store when one
+ * of them changes, and the store tells listeners a microtask later.
+ */
+function SoundSync({ ui }: { ui: boolean }) {
+  const { sound } = useSoundPreference()
+  setSoundSettings({ enabled: sound, ui })
+  return null
 }
 
 function ThemeHotkey() {

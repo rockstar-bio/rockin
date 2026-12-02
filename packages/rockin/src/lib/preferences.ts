@@ -15,11 +15,15 @@ export const MOBILE_QUERY = "(max-width: 767px)"
 export const VIEWS = ["grid", "list"] as const
 export type View = (typeof VIEWS)[number]
 
+export const SOUNDS = ["on", "off"] as const
+export type SoundPreference = (typeof SOUNDS)[number]
+
 export const PREFERENCE_COOKIES = {
   colorScheme: "color-scheme",
   accent: "accent",
   device: "device",
   view: "view",
+  sound: "sound",
 } as const
 
 export function createAppPreferences(cookie?: string | null) {
@@ -52,6 +56,14 @@ export function createAppPreferences(cookie?: string | null) {
       global: true,
       storage: createCookieStorage(PREFERENCE_COOKIES.view, { cookie }),
     }),
+    /** The person's choice to hear rockin and app sounds; "off" mutes all. */
+    sound: createPreference({
+      values: SOUNDS,
+      defaultValue: "on",
+      attribute: "data-sound",
+      global: true,
+      storage: createCookieStorage(PREFERENCE_COOKIES.sound, { cookie }),
+    }),
   }
 }
 
@@ -79,12 +91,14 @@ function createScreen(device: Preference<Device>) {
 export type AppPreferences = ReturnType<typeof createAppPreferences>
 
 export function preferenceAttributes(cookie?: string | null) {
-  const { colorScheme, accent, device, view } = createAppPreferences(cookie)
+  const { colorScheme, accent, device, view, sound } =
+    createAppPreferences(cookie)
   return {
     [colorScheme.attribute]: colorScheme.initialState.value,
     [accent.attribute]: accent.initialState.value,
     [device.attribute]: device.initialState.value,
     [view.attribute]: view.initialState.value,
+    [sound.attribute]: sound.initialState.value,
   } as Record<`data-${string}`, string>
 }
 

@@ -29,6 +29,7 @@ export function PreferencesProvider({
           preferences.accent,
           preferences.device,
           preferences.view,
+          preferences.sound,
         ]}
       >
         {children}
@@ -83,6 +84,17 @@ export function useAccent() {
       if (includes(accent.values, next))
         withoutTransitions(() => accent.set(next as Accent))
     },
+  }
+}
+
+export function useSoundPreference() {
+  const { sound } = usePreferences()
+  const { value } = usePreference(sound)
+
+  return {
+    sound: value === "on",
+    setSound: (on: boolean) => sound.set(on ? "on" : "off"),
+    toggleSound: () => sound.set(value === "on" ? "off" : "on"),
   }
 }
 

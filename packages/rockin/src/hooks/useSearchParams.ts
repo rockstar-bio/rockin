@@ -19,6 +19,14 @@ import {
   searchParamKeys,
   searchParams,
 } from "../utils/parms-client"
+import {
+  clearShallowParams,
+  getShallowParamsVersion,
+  keepShallowParam,
+  readShallowParam,
+  subscribeShallowParams,
+  writeShallowParam,
+} from "./shallow-search"
 
 export { NuqsAdapter }
 
@@ -52,6 +60,25 @@ function searchHref(query: string) {
   return search ? `/?${search}` : "/"
 }
 
+export type SetQueryOptions = {
+  /**
+   * Update `?q=` without a server render (on search pages). Use it when the
+   * page fetches its own results for the query. The value then survives a
+   * server render that started earlier and would write the old URL back.
+   */
+  shallow?: boolean
+  /**
+   * Wait for a pause before a non-shallow update renders on the server. Pass
+   * `false` when the caller already waited (see `useQueryInput`).
+   * @defaultValue true
+   */
+  debounce?: boolean
+}
+
+function getServerShallowVersion() {
+  return 0
+}
+
 export function useSearchParams() {
   const pathname = usePathname()
   const router = useRouter()
@@ -64,6 +91,14 @@ export function useSearchParams() {
     scroll: false,
     startTransition,
   })
+  // Re-render when a shallow write changes a kept value.
+  React.useSyncExternalStore(
+    subscribeShallowParams,
+    getShallowParamsVersion,
+    getServerShallowVersion
+  )
+  const query =
+    readShallowParam(searchParamKeys.query, pathname) ?? params.query
   const productQueryRef = React.useRef(params.query)
   const productNavigationQueuedRef = React.useRef(false)
   const onSearchPath = isSearchPath(pathname)
@@ -78,14 +113,24 @@ export function useSearchParams() {
   )
 
   const setQuery = React.useCallback(
-    (value: string) => {
+    (value: string, options?: SetQueryOptions) => {
+      if (onSearchPath && options?.shallow) {
+        writeShallowParam(searchParamKeys.query, value, [searchParamKeys.page])
+        return
+      }
+      // Cover the debounce and server render until the URL catches up.
+      if (onSearchPath) keepShallowParam(searchParamKeys.query, value)
+
       const update = setParams(
         { query: value, page: 1 },
         {
           history: "replace",
           scroll: false,
           shallow: !onSearchPath,
-          limitUrlUpdates: debounce(QUERY_SEARCH_DELAY),
+          limitUrlUpdates:
+            options?.debounce === false
+              ? undefined
+              : debounce(QUERY_SEARCH_DELAY),
         }
       )
 
@@ -107,11 +152,11 @@ export function useSearchParams() {
   )
 
   const commitQuery = React.useCallback(() => {
-    const query = params.query.trim()
-    if (!query || onSearchPath) return
+    const value = query.trim()
+    if (!value || onSearchPath) return
     pendingSearchFocus = true
-    router.push(searchHref(query), { scroll: true })
-  }, [onSearchPath, params.query, router])
+    router.push(searchHref(value), { scroll: true })
+  }, [onSearchPath, query, router])
 
   const setCategory = React.useCallback(
     (value: string) => {
@@ -193,6 +238,7 @@ export function useSearchParams() {
   }, [updateParams])
 
   const clearAll = React.useCallback(() => {
+    clearShallowParams()
     updateParams(
       {
         query: "",
@@ -248,6 +294,7 @@ export function useSearchParams() {
 
   return {
     ...params,
+    query,
     cart,
     setCart,
     openCart: () => setCart(true),

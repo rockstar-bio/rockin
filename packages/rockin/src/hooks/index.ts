@@ -4,6 +4,7 @@ export * from "./useFullscreen"
 export * from "./useMediaQuery"
 export * from "./useMounted"
 export * from "./useNative"
+export * from "./useQueryInput"
 export * from "./useSearchParams"
 export * from "./useSideRail"
 

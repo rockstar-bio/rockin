@@ -12,6 +12,10 @@ import {
   useState,
 } from "react"
 
+import { tickSound } from "../sound/sounds/tick"
+import { trashSound } from "../sound/sounds/trash"
+import { playUiSound } from "../sound/ui"
+
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 const ROLL = { duration: 0.18, ease: EASE_OUT }
 const SLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const
@@ -194,6 +198,11 @@ type NumberStepperProps = {
   /** When set, the − button becomes a delete button once the value is at `min`. */
   onRemove?: () => void
   removeLabel?: string
+  /**
+   * Tick on each step and a trash sound on remove. Defaults to the page-wide
+   * `ui` sound setting from `rockin/sound` (off unless the app turns it on).
+   */
+  sound?: boolean
   placeholder?: string
   onFocus?: React.FocusEventHandler<HTMLInputElement>
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>
@@ -215,6 +224,7 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
       disabled = false,
       onRemove,
       removeLabel = "Remove",
+      sound,
       placeholder = "0",
       onFocus,
       onKeyDown,
@@ -235,6 +245,7 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
       min,
       max,
       disabled,
+      sound,
     })
 
     useLayoutEffect(() => {
@@ -244,8 +255,12 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
         min,
         max,
         disabled,
+        sound,
       }
     })
+
+    const play = (effect: Parameters<typeof playUiSound>[0]) =>
+      playUiSound(effect, latest.current.sound)
 
     useEffect(
       () => () => {
@@ -292,6 +307,10 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
       }
 
       current.onChange(next)
+      // Pitch follows the direction, so up and down are easy to tell apart.
+      playUiSound(tickSound, current.sound, {
+        pitch: next > current.value ? 1.08 : 0.92,
+      })
 
       return true
     }
@@ -398,7 +417,9 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
         disabled={disabled}
         aria-label={removeLabel}
         onClick={() => {
-          if (!disabled) onRemove?.()
+          if (disabled || !onRemove) return
+          onRemove()
+          play(trashSound)
         }}
         className={cn(
           "flex shrink-0 touch-manipulation items-center justify-center outline-hidden select-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed",

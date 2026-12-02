@@ -2,8 +2,18 @@
 import { Display, Moon, Sun } from "@gravity-ui/icons"
 import { cn } from "cn"
 
+import { switchSound } from "../sound/sounds/switch"
+import { toggleOffSound, toggleOnSound } from "../sound/sounds/toggle"
+import { playUiSound } from "../sound/ui"
 import { useTheme } from "../theme"
 import { Tabs } from "./tabs"
+
+// Light switches on, dark switches off, system is a neutral click.
+const THEME_SOUNDS = {
+  light: toggleOnSound,
+  system: switchSound,
+  dark: toggleOffSound,
+} as const
 
 // Each icon moves as its tab becomes selected, and back as it's left.
 const THEMES = [
@@ -18,10 +28,14 @@ const iconMotion =
 type ThemeSwitcherProps = Omit<
   Parameters<typeof Tabs>[0],
   "value" | "defaultValue" | "onValueChange" | "children"
->
+> & {
+  /** Plays a switch sound on change. Defaults to the page-wide `ui` setting. */
+  sound?: boolean
+}
 
 export function ThemeSwitcher({
   variant = "ghost",
+  sound,
   ...props
 }: ThemeSwitcherProps) {
   const { theme, setTheme } = useTheme()
@@ -30,7 +44,12 @@ export function ThemeSwitcher({
     <Tabs
       variant={variant}
       value={theme}
-      onValueChange={(value) => value && setTheme(value)}
+      onValueChange={(value) => {
+        if (!value) return
+        setTheme(value)
+        const effect = THEME_SOUNDS[value as keyof typeof THEME_SOUNDS]
+        if (effect) playUiSound(effect, sound)
+      }}
       {...props}
     >
       <Tabs.List aria-label="Theme" className="border">

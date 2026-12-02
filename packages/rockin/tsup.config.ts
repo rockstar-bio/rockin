@@ -19,6 +19,7 @@ const publicEntries = {
   "icon/index": "src/icon/index.ts",
   "hooks/index": "src/hooks/index.ts",
   "lib/index": "src/lib/index.ts",
+  "sound/index": "src/sound/index.ts",
   "utils/index": "src/utils/index.ts",
   "utils/parms-client": "src/utils/parms-client.ts",
 }

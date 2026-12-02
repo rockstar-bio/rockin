@@ -3,6 +3,8 @@
 import { cn } from "cn"
 import { type VariantProps } from "class-variance-authority"
 import { motion, useReducedMotion } from "motion/react"
+import { toggleOffSound, toggleOnSound } from "../sound/sounds/toggle"
+import { playUiSound } from "../sound/ui"
 import { useTheme } from "../theme"
 import { useId } from "react"
 
@@ -35,10 +37,13 @@ export function ThemeToggle({
   size = "default",
   variant,
   className,
+  sound,
 }: {
   size?: "xs" | "sm" | "default" | "lg"
   variant?: VariantProps<typeof buttonVariants>["variant"]
   className?: string
+  /** Plays a switch sound on toggle. Defaults to the page-wide `ui` setting. */
+  sound?: boolean
 }) {
   const { theme, resolvedTheme, setTheme } = useTheme()
   const reduceMotion = useReducedMotion()
@@ -53,7 +58,10 @@ export function ThemeToggle({
       type="button"
       aria-label="Toggle theme"
       aria-pressed={dark}
-      onClick={() => setTheme(dark ? "light" : "dark")}
+      onClick={() => {
+        setTheme(dark ? "light" : "dark")
+        playUiSound(dark ? toggleOnSound : toggleOffSound, sound)
+      }}
       className={cn(
         buttonVariants({ variant: activeVariant }),
         "shadow-raised relative touch-manipulation rounded-full outline-hidden select-none",

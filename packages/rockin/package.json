@@ -13,7 +13,8 @@
     "tailwindcss",
     "shadcn",
     "hooks",
-    "icons"
+    "icons",
+    "sound"
   ],
   "author": {
     "name": "Rock Star",
@@ -81,6 +82,10 @@
     "./lib": {
       "types": "./dist/lib/index.d.ts",
       "import": "./dist/lib/index.js"
+    },
+    "./sound": {
+      "types": "./dist/sound/index.d.ts",
+      "import": "./dist/sound/index.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",

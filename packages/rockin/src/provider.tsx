@@ -10,6 +10,9 @@ import { usePreference } from "@ui-sdk/react/preferences"
 import { useShortcut } from "@ui-sdk/react/shortcuts"
 import { GooeyToaster } from "goey-toast"
 import { TopLoader } from "./loader"
+import { setSoundSettings } from "./sound/context"
+import { toggleOffSound, toggleOnSound } from "./sound/sounds/toggle"
+import { playUiSound } from "./sound/ui"
 import { PreferencesProvider, usePreferences, useTheme } from "./theme"
 
 export const browserThemeColors = {
@@ -25,6 +28,7 @@ export type ClientProviderProps = {
   light?: string
   dark?: string
   fullscreen?: boolean
+  sound?: boolean
 }
 
 function BrowserChrome({ light, dark }: BrowserThemeColors) {
@@ -73,8 +77,11 @@ export function ClientProvider({
   light = browserThemeColors.light,
   dark = browserThemeColors.dark,
   fullscreen = true,
+  sound = true,
   cookie,
 }: ClientProviderProps) {
+  setSoundSettings({ ui: sound })
+
   return (
     <TooltipProvider>
       <PreferencesProvider cookie={cookie}>
@@ -119,7 +126,11 @@ function ThemeHotkey() {
 
   useShortcut(
     "d",
-    () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+    () => {
+      const dark = resolvedTheme === "dark"
+      setTheme(dark ? "light" : "dark")
+      playUiSound(dark ? toggleOnSound : toggleOffSound)
+    },
     { description: "Toggle dark mode" }
   )
 

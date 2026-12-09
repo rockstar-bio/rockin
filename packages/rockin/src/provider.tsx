@@ -9,6 +9,7 @@ import { TooltipProvider } from "#components/tooltip"
 import { usePreference } from "@ui-sdk/react/preferences"
 import { useShortcut } from "@ui-sdk/react/shortcuts"
 import { GooeyToaster } from "goey-toast"
+import { preferencesScript } from "#lib/preferences"
 import { TopLoader } from "./loader"
 import { setSoundSettings } from "./sound/context"
 import { toggleOffSound, toggleOnSound } from "./sound/sounds/toggle"
@@ -74,6 +75,18 @@ function BrowserChrome({ light, dark }: BrowserThemeColors) {
         {`:root{background-color:light-dark(${light},${dark})}`}
       </style>
     </>
+  )
+}
+
+// The server copy runs before first paint. A client-created copy never runs, and
+// React warns about it unless its type marks it as data, e.g. after a root re-render.
+export function PreferencesScript({ cookie }: { cookie: string }) {
+  return (
+    <script
+      suppressHydrationWarning
+      type={typeof window === "undefined" ? undefined : "text/plain"}
+      dangerouslySetInnerHTML={{ __html: preferencesScript(cookie) }}
+    />
   )
 }
 

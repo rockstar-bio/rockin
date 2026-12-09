@@ -1,8 +1,11 @@
 import { cookies } from "next/headers"
 
 import { NuqsAdapter } from "nuqs/adapters/next/app"
-import { preferencesScript } from "../lib/preferences"
-import { ClientProvider, type ClientProviderProps } from "../provider"
+import {
+  ClientProvider,
+  PreferencesScript,
+  type ClientProviderProps,
+} from "../provider"
 
 export type LayoutProps = ClientProviderProps
 
@@ -15,7 +18,7 @@ export async function Layout({ cookie, ...props }: LayoutProps) {
 
   return (
     <NuqsAdapter>
-      <script dangerouslySetInnerHTML={{ __html: preferencesScript(header) }} />
+      <PreferencesScript cookie={header} />
       <ClientProvider cookie={header} {...props} />
     </NuqsAdapter>
   )

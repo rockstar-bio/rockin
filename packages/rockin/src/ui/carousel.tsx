@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  Carousel as CarouselPrimitive,
   CarouselContent as CarouselContentPrimitive,
   CarouselIndicator,
   CarouselIndicatorGroup,
@@ -9,6 +8,7 @@ import {
   CarouselNext as CarouselNextPrimitive,
   CarouselPlayToggle as CarouselPlayTogglePrimitive,
   CarouselPrevious as CarouselPreviousPrimitive,
+  Carousel as CarouselPrimitive,
   CarouselViewport as CarouselViewportPrimitive,
   createCarouselController,
   type CarouselAlign,
@@ -28,9 +28,7 @@ import type * as React from "react"
 import { buttonVariants } from "./button"
 
 type ClassName<State> =
-  | string
-  | ((state: State) => string | undefined)
-  | undefined
+  string | ((state: State) => string | undefined) | undefined
 
 function withBase<State>(base: string, className: ClassName<State>) {
   return typeof className === "function"
@@ -56,7 +54,7 @@ function CarouselViewport({
   return (
     <CarouselViewportPrimitive
       className={withBase(
-        "rounded-[inherit] outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring/60 data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden [&_:is(img,a)]:[-webkit-user-drag:none]",
+        "scrollbar-none rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring/60 data-dragging:cursor-grabbing [&_:is(img,a)]:[-webkit-user-drag:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
       {...props}
@@ -175,7 +173,7 @@ function CarouselDots({
             key={index + 1}
             page={index + 1}
             aria-label={getDotLabel(index, state.pageCount ?? 0)}
-            className="group/dot relative flex h-6 min-w-6 touch-manipulation items-center justify-center rounded-full px-1 outline-none after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] group-data-[orientation=vertical]/carousel:h-auto group-data-[orientation=vertical]/carousel:min-h-6 group-data-[orientation=vertical]/carousel:w-6 group-data-[orientation=vertical]/carousel:px-0 group-data-[orientation=vertical]/carousel:py-1 group-data-[orientation=vertical]/carousel:after:-inset-x-2.5 group-data-[orientation=vertical]/carousel:after:inset-y-0"
+            className="group/dot relative flex h-6 min-w-6 touch-manipulation items-center justify-center rounded-full px-1 outline-none group-data-[orientation=vertical]/carousel:h-auto group-data-[orientation=vertical]/carousel:min-h-6 group-data-[orientation=vertical]/carousel:w-6 group-data-[orientation=vertical]/carousel:px-0 group-data-[orientation=vertical]/carousel:py-1 after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] group-data-[orientation=vertical]/carousel:after:-inset-x-2.5 group-data-[orientation=vertical]/carousel:after:inset-y-0"
           >
             <span
               aria-hidden="true"
@@ -198,7 +196,10 @@ function CarouselPlayToggle({
   return (
     <CarouselPlayTogglePrimitive
       className={withBase(
-        cn(buttonVariants({ variant, size }), "touch-manipulation rounded-full"),
+        cn(
+          buttonVariants({ variant, size }),
+          "touch-manipulation rounded-full"
+        ),
         className
       )}
       {...props}

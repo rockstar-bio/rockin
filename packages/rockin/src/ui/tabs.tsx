@@ -10,6 +10,10 @@ import {
 import { scrollArea } from "@ui-sdk/core/scroll-area"
 import { tabs } from "@ui-sdk/core/tabs"
 import { createParts, type PartProps } from "@ui-sdk/react/primitive"
+import {
+  TabsIndicator as SdkTabsIndicator,
+  TabsTabIcon,
+} from "@ui-sdk/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
@@ -127,8 +131,6 @@ const Tab = createParts(tabs, {
   root: "div",
   list: "div",
   tab: "button",
-  "tab-icon": "span",
-  indicator: "span",
   panel: "div",
 })
 
@@ -180,7 +182,7 @@ function TabsIndicator({
   ...props
 }: TabsPartProps<"indicator", "span">) {
   return (
-    <Tab.Indicator
+    <SdkTabsIndicator
       {...props}
       className={withClass(
         className,
@@ -304,7 +306,7 @@ export function TabsIcon({
   ...props
 }: TabsPartProps<"tab-icon", "span">) {
   return (
-    <Tab.TabIcon
+    <TabsTabIcon
       {...props}
       className={withClass(
         className,

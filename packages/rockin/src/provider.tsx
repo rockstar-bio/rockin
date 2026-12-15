@@ -8,8 +8,8 @@ import { useNative } from "#hooks/useNative"
 import { TooltipProvider } from "#components/tooltip"
 import { usePreference } from "@ui-sdk/react/preferences"
 import { useShortcut } from "@ui-sdk/react/shortcuts"
-import { GooeyToaster } from "goey-toast"
 import { preferencesScript } from "#lib/preferences"
+import { Toaster, type ToastPosition } from "./ui/toast"
 import { TopLoader } from "./loader"
 import { setSoundSettings } from "./sound/context"
 import { toggleOffSound, toggleOnSound } from "./sound/sounds/toggle"
@@ -35,7 +35,11 @@ export type ClientProviderProps = {
   dark?: string
   fullscreen?: boolean
   sound?: boolean
+  /** Where toasts appear by default. A toast's own `position` overrides it. */
+  toastPosition?: ToastPosition
 }
+
+export type { ToastPosition }
 
 function BrowserChrome({ light, dark }: BrowserThemeColors) {
   const { colorScheme } = usePreferences()
@@ -97,12 +101,13 @@ export function ClientProvider({
   fullscreen = true,
   sound = true,
   cookie,
+  toastPosition = "bottom-right",
 }: ClientProviderProps) {
   return (
     <TooltipProvider>
       <PreferencesProvider cookie={cookie}>
         <TopLoader>
-          <AppToaster />
+          <Toaster position={toastPosition} />
           <AppStatusBarBackground />
           <BrowserChrome light={light} dark={dark} />
           <SoundSync ui={sound} />
@@ -112,20 +117,6 @@ export function ClientProvider({
         </TopLoader>
       </PreferencesProvider>
     </TooltipProvider>
-  )
-}
-
-function AppToaster() {
-  const { resolvedTheme } = useTheme()
-  const toasterTheme = resolvedTheme === "dark" ? "dark" : "light"
-
-  return (
-    <GooeyToaster
-      key={toasterTheme}
-      theme={toasterTheme}
-      position="bottom-right"
-      closeButton="top-left"
-    />
   )
 }
 

@@ -2,7 +2,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "goey-toast/styles.css";
 @import "feral-blob/blob.css";
 @import "./loader.css";
 
@@ -990,5 +989,201 @@ select:-webkit-autofill {
     & ::selection {
       background: rgb(255 255 255 / 15%);
     }
+  }
+}
+
+/* Toaster: a stack that peeks when collapsed and fans out on hover or focus. */
+@layer components {
+  .rockin-toaster {
+    --toast-gap: 8px;
+    --toast-peek: 10px;
+    --toast-dir: -1;
+    position: fixed;
+    inset: auto;
+    z-index: 60;
+    width: 22rem;
+    max-width: calc(100vw - 2rem);
+    height: var(--toast-front-height, 0px);
+    margin: 1rem;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    transition: height 300ms var(--ease-out);
+
+    &[data-expanded] {
+      height: calc(
+        var(--toast-stack-height) + (var(--toast-count) - 1) * var(--toast-gap)
+      );
+    }
+    &[data-side="bottom"] {
+      bottom: max(0px, env(safe-area-inset-bottom));
+    }
+    &[data-side="top"] {
+      --toast-dir: 1;
+      top: max(0px, env(safe-area-inset-top));
+    }
+    &[data-align="end"] {
+      inset-inline-end: 0;
+    }
+    &[data-align="start"] {
+      inset-inline-start: 0;
+    }
+    &[data-align="center"] {
+      left: 50%;
+      margin-inline: 0;
+      translate: -50%;
+    }
+
+    /* Fills the gaps between fanned-out toasts so hover doesn't flicker. */
+    &[data-expanded]::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--toast-gap)) 0;
+    }
+
+    & > ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-slot="toast"] {
+      --y: calc(var(--toast-index) * var(--toast-peek) * var(--toast-dir));
+      position: absolute;
+      inset-inline: 0;
+      z-index: calc(100 - var(--toast-index));
+      height: var(--toast-height);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl, 0.75rem);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow:
+        0 1px 2px oklch(0 0 0 / 0.04),
+        0 6px 20px -6px oklch(0 0 0 / 0.14);
+      translate: var(--toast-swipe-x, 0px)
+        calc(var(--y) + var(--toast-swipe-y, 0px));
+      scale: calc(1 - var(--toast-index) * 0.05);
+      transition-property: translate, scale, opacity, height;
+      transition-duration: 300ms;
+      transition-timing-function: var(--ease-out);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    &[data-side="bottom"] [data-slot="toast"] {
+      bottom: 0;
+      transform-origin: bottom center;
+    }
+    &[data-side="top"] [data-slot="toast"] {
+      top: 0;
+      transform-origin: top center;
+    }
+
+    & [data-slot="toast"]:not([data-front], [data-expanded]) {
+      height: var(--toast-front-height);
+    }
+    & [data-slot="toast"]:not([data-front], [data-expanded]) > * {
+      opacity: 0;
+    }
+    & [data-slot="toast"] > * {
+      transition: opacity 200ms var(--ease-out);
+    }
+    & [data-slot="toast"][data-expanded] {
+      --y: calc(
+        var(--toast-dir) *
+          (var(--toast-offset) + var(--toast-index) * var(--toast-gap))
+      );
+      scale: 1;
+    }
+    /* Hidden beyond the third so the stack never grows a long tail. */
+    & [data-slot="toast"]:not([data-expanded]) {
+      opacity: clamp(0, 3 - var(--toast-index), 1);
+    }
+
+    & [data-slot="toast"][data-starting-style] {
+      transition: none;
+    }
+    & [data-slot="toast"][data-starting-style][data-front] {
+      --y: calc(-1 * var(--toast-dir) * 110%);
+    }
+    & [data-slot="toast"]:is(
+        [data-starting-style]:not([data-front]),
+        [data-ending-style]
+      ) {
+      opacity: 0;
+    }
+    & [data-slot="toast"][data-ending-style] {
+      scale: 0.96;
+    }
+    & [data-slot="toast"][data-ending-style][data-swipe-direction="right"] {
+      --toast-swipe-x: 110%;
+    }
+    & [data-slot="toast"][data-ending-style][data-swipe-direction="left"] {
+      --toast-swipe-x: -110%;
+    }
+    & [data-slot="toast"][data-ending-style][data-swipe-direction="down"] {
+      --toast-swipe-y: 110%;
+    }
+    & [data-slot="toast"][data-ending-style][data-swipe-direction="up"] {
+      --toast-swipe-y: -110%;
+    }
+    & [data-slot="toast"][data-swiping] {
+      transition: none;
+    }
+    /* A light wash of the type's colour so the kind reads at a glance. */
+    & [data-slot="toast"]:is(
+        [data-type="success"],
+        [data-type="error"],
+        [data-type="warning"],
+        [data-type="info"]
+      ) {
+      background: color-mix(in oklab, var(--toast-tone) 9%, var(--popover));
+      border-color: color-mix(in oklab, var(--toast-tone) 28%, var(--border));
+    }
+    & [data-slot="toast"][data-type="success"] {
+      --toast-tone: var(--success);
+    }
+    & [data-slot="toast"][data-type="error"] {
+      --toast-tone: var(--destructive);
+    }
+    & [data-slot="toast"][data-type="warning"] {
+      --toast-tone: var(--warning);
+    }
+    & [data-slot="toast"][data-type="info"] {
+      --toast-tone: var(--info);
+    }
+    & [data-slot="toast"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    & [data-slot="toast-progress"] {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      width: 100%;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.15;
+      animation: rockin-toast-progress var(--toast-duration) linear forwards;
+
+      &[data-paused] {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rockin-toaster,
+    .rockin-toaster [data-slot="toast"] {
+      transition-property: opacity;
+    }
+  }
+}
+
+@keyframes rockin-toast-progress {
+  to {
+    width: 0;
   }
 }

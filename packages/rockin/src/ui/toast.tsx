@@ -16,9 +16,9 @@ import {
   ToastProgress,
   ToastRegion,
   ToastTitle,
+  type ToastOptions as QueueOptions,
   type ToastActionDetails,
   type ToastData,
-  type ToastOptions as QueueOptions,
   type ToastType,
 } from "@ui-sdk/react/toast"
 import { cn } from "cn"
@@ -98,7 +98,10 @@ const fallbackTitle: Partial<Record<ToastType, string>> = {
   success: "Done",
 }
 
-function normalize(message: ToastMessage, options?: ToastOptions): ToastOptions {
+function normalize(
+  message: ToastMessage,
+  options?: ToastOptions
+): ToastOptions {
   const merged = isOptions(message)
     ? { ...message, ...options }
     : { ...options, title: message }
@@ -173,7 +176,9 @@ const toast = Object.assign(show(), {
   },
   /** Changes a showing toast. Returns whether it was still there. */
   update(id: string, message: ToastMessage) {
-    const options = toQueueOptions(isOptions(message) ? message : { title: message })
+    const options = toQueueOptions(
+      isOptions(message) ? message : { title: message }
+    )
     const queue = owners.get(id)
     if (queue) return queue.update(id, options)
     return [...queues.values()].some((each) => each.update(id, options))
@@ -197,7 +202,8 @@ function subscribePositions(listener: () => void) {
   }
 }
 const getPositions = () => positionKeys
-const getServerPositions = () => ["default"] as const
+const serverPositions = ["default"] as const
+const getServerPositions = () => serverPositions
 
 const alignByPosition = {
   left: "start",
@@ -225,17 +231,38 @@ const iconClass = "size-4 shrink-0"
 function ToastIcon({ type }: { type: ToastType }) {
   switch (type) {
     case "success":
-      return <CircleCheckFill aria-hidden className={cn(iconClass, "text-success")} />
+      return (
+        <CircleCheckFill
+          aria-hidden
+          className={cn(iconClass, "text-success")}
+        />
+      )
     case "error":
-      return <CircleXmarkFill aria-hidden className={cn(iconClass, "text-destructive")} />
+      return (
+        <CircleXmarkFill
+          aria-hidden
+          className={cn(iconClass, "text-destructive")}
+        />
+      )
     case "warning":
       return (
-        <TriangleExclamationFill aria-hidden className={cn(iconClass, "text-warning")} />
+        <TriangleExclamationFill
+          aria-hidden
+          className={cn(iconClass, "text-warning")}
+        />
       )
     case "info":
-      return <CircleInfoFill aria-hidden className={cn(iconClass, "text-info")} />
+      return (
+        <CircleInfoFill aria-hidden className={cn(iconClass, "text-info")} />
+      )
     case "loading":
-      return <Loader aria-hidden size={16} className="shrink-0 text-muted-foreground" />
+      return (
+        <Loader
+          aria-hidden
+          size={16}
+          className="shrink-0 text-muted-foreground"
+        />
+      )
     default:
       return null
   }

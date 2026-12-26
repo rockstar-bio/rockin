@@ -18,6 +18,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
 
+import { buttonVariants } from "./button"
+
 type Side = "start" | "end"
 
 const viewportOf = (el: Element | null | undefined) =>
@@ -165,11 +167,10 @@ function TabsRoot({
   )
 }
 
-const vertical = "in-data-[orientation=vertical]"
-
+// Class names stay literal: Tailwind cannot see interpolated variants.
 const arrowSide = {
-  start: `inset-s-0 ${vertical}:top-0`,
-  end: `inset-e-0 ${vertical}:bottom-0`,
+  start: `inset-s-0 in-data-[orientation=vertical]:top-0`,
+  end: `inset-e-0 in-data-[orientation=vertical]:bottom-0`,
 }
 
 const arrowIcons = {
@@ -219,13 +220,20 @@ export function TabsList({
                 }
                 data-no-ring
                 className={cn(
-                  `pointer-events-none absolute inset-y-0 z-10 inline-flex w-9 scale-75 items-center justify-center text-foreground opacity-0 transition-[opacity,scale] duration-200 outline-none not-supports-[animation-timeline:scroll()]:data-visible:pointer-events-auto not-supports-[animation-timeline:scroll()]:data-visible:scale-100 not-supports-[animation-timeline:scroll()]:data-visible:opacity-100 motion-reduce:transition-none ${vertical}:inset-x-0 ${vertical}:inset-y-auto ${vertical}:h-9 ${vertical}:w-auto [&_svg]:size-4.5 [&_svg]:transition-opacity [&_svg]:duration-150 hover:[&_svg]:opacity-70`,
+                  buttonVariants({ variant: "outline", size: "icon" }),
+                  // Glass: tabs blur through the button as they pass under it.
+                  "border-0 bg-background/60 shadow-[0_1px_4px_rgb(0_0_0/0.12)] backdrop-blur-[3px] backdrop-saturate-150 not-data-disabled:hover:bg-background/80 dark:bg-foreground/10 dark:shadow-[0_1px_4px_rgb(0_0_0/0.4)] dark:not-data-disabled:hover:bg-foreground/20 [&_svg]:opacity-100",
+                  `pointer-events-none absolute inset-y-0 z-10 my-auto size-(--tabs-h) scale-75 cursor-default rounded-full opacity-0 transition-[opacity,scale,background-color] duration-200 in-data-[orientation=vertical]:inset-x-0 in-data-[orientation=vertical]:inset-y-auto in-data-[orientation=vertical]:mx-auto in-data-[orientation=vertical]:my-0 not-supports-[animation-timeline:scroll()]:data-visible:pointer-events-auto not-supports-[animation-timeline:scroll()]:data-visible:scale-100 not-supports-[animation-timeline:scroll()]:data-visible:opacity-100 [&_svg]:size-(--tabs-icon)`,
                   ease,
                   arrowSide[side]
                 )}
               >
-                <Horizontal className={`rtl:-scale-x-100 ${vertical}:hidden`} />
-                <Vertical className={`hidden ${vertical}:block`} />
+                <Horizontal
+                  className={`in-data-[orientation=vertical]:hidden rtl:-scale-x-100`}
+                />
+                <Vertical
+                  className={`hidden in-data-[orientation=vertical]:block`}
+                />
               </Arrows.Arrow>
             )
           }
@@ -236,7 +244,7 @@ export function TabsList({
               <Scroll.Viewport
                 data-no-ring
                 className={cn(
-                  "max-h-[inherit] min-w-0 flex-1 scroll-fade-x scroll-fade scrollbar-none outline-none [--scroll-fade-reveal:2.25rem] in-data-[orientation=vertical]:scroll-fade-y [&::-webkit-scrollbar]:hidden"
+                  "max-h-[inherit] min-w-0 flex-1 scroll-fade-x scrollbar-none outline-none [--scroll-fade-reveal:2.25rem] [--scroll-fade-size:var(--tabs-h)] in-data-[orientation=vertical]:scroll-fade-y [&::-webkit-scrollbar]:hidden"
                 )}
               >
                 <Scroll.Content className="w-max min-w-full">

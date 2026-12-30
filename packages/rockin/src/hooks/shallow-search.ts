@@ -98,10 +98,11 @@ function listen() {
   navigation?.addEventListener("currententrychange", (event) => {
     const type = (event as EntryChangeEvent).navigationType
     if (type === "traverse") return
-    // A push is a deliberate navigation (link, filter change); it owns the
-    // URL. Next's history sync after a stale render is a replace.
     if (type === "push") {
-      clearShallowParams()
+      if (!entries.size) return
+      entries.clear()
+      // Next pushes inside useInsertionEffect, where React forbids updates.
+      queueMicrotask(emit)
       return
     }
     if (entries.size) setTimeout(restore, 0)
